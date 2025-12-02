@@ -1,0 +1,65 @@
+project:
+   name: "IRBinDiff"
+   group: "None"
+   version: "1.2"
+
+ckpt:
+   dir: "./Record/checkpoint"
+   suffix: None
+
+arch: "MoCo_GGNN"
+gpu_id: 8
+batch_size: 256
+node_dim: 128
+has_node_feature: True 
+
+common:
+   log_freq: 1000
+   val_freq: 1e5
+   wandb: False
+   dgl_seed: 65535
+   np_seed: 65535
+   torch_seed: 65535
+   num_works: 1 # for iterable dataset it must be 1
+   k: 10
+   log_file: None
+
+train:
+   loss: InfoNCE
+   epochs: 20
+
+Adam:
+   lr: 1e-4
+   weight_decay: 0.0005
+
+gnn:
+   num_encoder_layer: 10
+   in_dim: 256
+   out_dim: 256
+   ndata_dim: ${node_dim}
+   ggnn:
+      n_steps: 8
+   has_node_feat: ${has_node_feature}
+
+moco:
+   queue_length: 8192              # Negative sample number [default value is 4096]
+   temperature: 0.05               # Temperature used in softmax [default value is 0.5]
+   momentum: 0.999                 # Momentum used for the update of memory bank [default value is 0.999]
+   projection_dim: 256
+   update_freq: 1
+
+dataset:
+   is_split: True # split train dataset into validation and train
+   spilt_ratio: 0.15 # 15% for valid 85% for train
+   shuffle: True
+   random_state: 42
+   train_json_path: "../dataset/train/embedded/bert_model_b256l4checkpoint2/train_all.normalized.blockembedded.bert.128d.json" 
+   train_csv_path: "../dataset/train/train_all.group.rm2.csv"
+   test_json_path: "../dataset/test/embedded/bert_model_b256l4checkpoint2/test_all.normalized.blockembedded.bert.128d.json"
+   test_csv_path: "../dataset/test/test_question/unbalanced_XC_XA_XO.csv"
+   debug_json_path: "../dataset/debug/train.func.normalized.small.blockembedded.bert.128d.json"
+   debug_csv_path: "../dataset/debug/train.group.small.csv"
+
+debug: false
+
+
